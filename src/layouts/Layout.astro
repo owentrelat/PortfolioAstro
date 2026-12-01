@@ -1,0 +1,78 @@
+---
+// Layout commun à toutes les pages : <head>, navigation et pied de page.
+import '../styles/global.css';
+import Modal from '../components/Modal';
+
+interface Props {
+	title: string;
+	immersive?: boolean;
+}
+
+const { title, immersive = false } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+	? import.meta.env.BASE_URL
+	: `${import.meta.env.BASE_URL}/`;
+---
+
+<html lang="fr">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href={`${baseUrl}favicon.ico`} />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+	</head>
+	<body class={immersive ? 'studio-shell' : 'min-h-screen bg-white text-gray-900'}>
+		{!immersive && (
+			<header>
+				<nav class="mx-auto flex max-w-4xl gap-6 p-4">
+					<a href={baseUrl}>Mon portfolio</a>
+					<a href={`${baseUrl}projets/`}>Projets</a>
+				</nav>
+			</header>
+		)}
+
+		<main class={immersive ? 'studio-main' : 'mx-auto max-w-4xl p-4'}>
+			<slot />
+		</main>
+
+		{!immersive && (
+			<footer class="mx-auto max-w-4xl">
+				<button id="open-modal">Démo javascript</button>
+				<dialog id="modal" class="m-auto p-6 backdrop:bg-black/50">
+					<p>Bonjour depuis JavaScript !</p>
+					<button id="close-modal">Fermer</button>
+				</dialog>
+
+				<Modal client:load />
+			</footer>
+		)}
+
+		{!immersive && (
+			<script>
+				const modal = document.querySelector('#modal') as HTMLDialogElement;
+				document.querySelector('#open-modal')?.addEventListener('click', () => modal.showModal());
+				document.querySelector('#close-modal')?.addEventListener('click', () => modal.close());
+			</script>
+		)}
+	</body>
+</html>
+
+<style is:global>
+	body.studio-shell {
+		width: 100%;
+		height: 100vh;
+		height: 100dvh;
+		margin: 0;
+		overflow: hidden;
+		background: #030405;
+	}
+
+	body.studio-shell main.studio-main {
+		width: 100%;
+		max-width: none;
+		height: 100%;
+		margin: 0;
+		padding: 0;
+	}
+</style>
